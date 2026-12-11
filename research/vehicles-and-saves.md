@@ -155,7 +155,7 @@ A `vehicle.xml` that the serializer cannot read is logged and shown as an alert,
 Otherwise it runs the same `PartTree.Deserialize` with the same result.
 
 **Version**: nothing compares the saved `version` with the running game, and there is no general migration.
-Two repairs run on load whatever the version: `VehicleMissionPlan.EnsureSteps` writes a quick plan (`VehicleMissionSteps.WriteQuickPlan`) when a mission has no `Step` elements, as in a craft or save from before steps existed, and `ResourceGroupList.RepairCollapsedStages` recalculates the stages of a vehicle that has decouplers or docking ports but all parts in one stage.
+Two repairs run whatever the version: when the plan is first read, `VehicleMissionPlan.EnsureSteps` writes a quick plan (`VehicleMissionSteps.WriteQuickPlan`) for a mission that has no `Step` elements, as in a craft or save from before steps existed, and on load `ResourceGroupList.RepairCollapsedStages` recalculates the stages of a vehicle that has decouplers or docking ports but all parts in one stage.
 
 ## The Unscience case
 
