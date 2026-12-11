@@ -6,11 +6,12 @@ Verified against game build **2026.9.10.5438** and updated for **2026.9.22.5482*
 
 Only the claims below were checked against this build.
 A vehicle can now carry a mission plan.
-`VehicleSaveData` has an optional `Mission` element, a `MissionPlan` with the attributes `Destination`, `BodyId`, `Arrival`, `Trip`, `Custom` and `CruiseSpeedC`, and `UniverseTimeReference` children such as `Stay` and `CustomLength`.
-It is written only when a plan is set (`VehicleSaveData.ShouldSerializeMission`).
+`VehicleSaveData` has an optional `Mission` element (the property `VehicleMission`, a `VehicleMissionPlan`) with the attributes `Destination`, `BodyId`, `Arrival`, `Trip`, `Custom`, `CruiseSpeedC`, `Edited`, `CorrectAutomatically`, `Home` and `ReturnTo`.
+Its children are `UniverseTimeReference` elements such as `Stay`, `CustomLength`, `Arrived`, `Left` and `Returned`, an optional `Start` (`VehicleMissionStart`) and a list of `Step` elements (`VehicleMissionStep`).
+It is written only when a plan is set (`VehicleSaveData.ShouldSerializeVehicleMission`).
 `vehicle.xml` holds it when the player picks a mission in the editor and saves the vehicle, and `universe.xml` holds it for each launched vehicle, because `Vehicle.SerializeSave` copies it into `VehicleData`.
 `BodyId` is one more body id in the file.
-A body that is not installed does not end the game here: `MissionTiming` and `MissionPicker` look it up with `TryGet`, and `MissionProgress.FindRelation` only compares the id as a string.
+A body that is not installed does not end the game here: `VehicleMissionSteps.FindInSystem` and `VehicleMissionPicker` look it up with `TryGet` and treat a miss as no body, and `VehicleMissionProgress.FindRelation` only compares the id as a string.
 The mission then has an unknown destination.
 New: `UncompressedVehicleSave.Load` and `CelestialSystem.DeserializeSave` call `PartInstance.DropStaleConnectors` before they build the part tree.
 It removes each saved connector whose index is not below the connector count of the installed part template, in the whole tree.
@@ -153,7 +154,8 @@ The process ends.
 A `vehicle.xml` that the serializer cannot read is logged and shown as an alert, and no vehicle is loaded.
 Otherwise it runs the same `PartTree.Deserialize` with the same result.
 
-**Version**: nothing compares the saved `version` with the running game, and there is no migration.
+**Version**: nothing compares the saved `version` with the running game, and there is no general migration.
+Two repairs run on load whatever the version: `VehicleMissionPlan.EnsureSteps` writes a quick plan (`VehicleMissionSteps.WriteQuickPlan`) when a mission has no `Step` elements, as in a craft or save from before steps existed, and `ResourceGroupList.RepairCollapsedStages` recalculates the stages of a vehicle that has decouplers or docking ports but all parts in one stage.
 
 ## The Unscience case
 
